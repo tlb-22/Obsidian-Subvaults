@@ -24,7 +24,7 @@ class ExplorerPane {
     this.native.container.addClass('sv-explorer');
     this.menu = new SubvaultMenu(catalog);
     try {
-      this.chrome = new ExplorerChrome(this.native.container, this.native.scrollContainer,
+      this.chrome = new ExplorerChrome(this.native.scrollContainer,
         s => navigation.switchTo(s), () => this.create(), (e, button, id) => this.menu.open(e, button, id),
         (id, position) => { void catalog.move(id, position).then(result => { if (!result.ok) report(new Error(failureMessage(result.error))); }).catch(report); });
     }

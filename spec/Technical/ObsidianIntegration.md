@@ -32,7 +32,7 @@ Obsidian 1.13.7 本地源码显示，该注册表由宿主和插件的扩展名�
 | `getSortedFolderItems(TFolder)` | 读取该文件夹 children，按宿主排序并映射为原生条目 | 替换显示根查询；内部内容仍由原方法排序 |
 | `fileItems[path]` | 路径对应的原生文件或文件夹条目，包含 `file`、`el`、`selfEl` | 复用文件身份和交互，追加外部已打开文件 |
 | `sort()` | 对文件夹排序、设置虚拟根子条目、计算滚动区域，并可能触发自动定位 | 在显示范围变化后同步刷新；本次刷新中的自动定位由适配器约束 |
-| `navFileContainerEl` | 原生滚动容器 | 标题置于容器外，内部与外部内容共用滚动 |
+| `navFileContainerEl` | 原生文件树的滚动容器 | 以滚动容器本身为锚点，在它前后分别插入标题和切换条；内部与外部内容共用原生滚动区域 |
 | `tree.infinityScroll.compute()` / `scrollIntoView(item, margin)` | 重算可见窗口或定位原生条目 | 恢复滚动及定位外部文件 |
 | `revealActiveFile()` / `revealInFolder(file)` | 原生自动定位或显式定位，可能展开祖先 | 外部文件定位限制到已显示的原生文件项 |
 | `createAbstractFile(kind, parent, leaf)` | 按类型调用宿主文件创建，完成后进入原生打开或重命名流程 | 工具栏与空白处菜单显式指定 subvault 工作文件夹 |

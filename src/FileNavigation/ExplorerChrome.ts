@@ -14,19 +14,22 @@ export class ExplorerChrome {
   private readonly allButton: HTMLButtonElement;
   private readonly drag: SwitcherDrag;
   private readonly buttons = new Map<SubvaultId, HTMLButtonElement>();
-  constructor(host: HTMLElement, scroll: HTMLElement, switchTo: (selection: Selection) => void, create: () => void, menu: (event: MouseEvent, button: HTMLElement, id: SubvaultId) => void, move: (id: SubvaultId, position: SubvaultPosition) => void) {
-    this.header = host.ownerDocument.createElement('div');
+  constructor(scroll: HTMLElement, switchTo: (selection: Selection) => void, create: () => void, menu: (event: MouseEvent, button: HTMLElement, id: SubvaultId) => void, move: (id: SubvaultId, position: SubvaultPosition) => void) {
+    this.header = scroll.ownerDocument.createElement('div');
     this.header.className = 'sv-ui sv-header';
     this.titleIcon = this.header.createSpan('sv-header-icon');
     this.titleName = this.header.createSpan('sv-header-name');
-    host.insertBefore(this.header, scroll);
-    this.strip = host.createDiv({ cls: 'sv-ui sv-switcher', attr: { role: 'toolbar' } });
+    this.strip = scroll.ownerDocument.createElement('div');
+    this.strip.className = 'sv-ui sv-switcher';
+    this.strip.setAttribute('role', 'toolbar');
     labelRegion(this.strip, 'Subvaults');
     this.allButton = iconButton(this.strip, 'layers', 'All', () => switchTo(all));
     this.rail = this.strip.createDiv('sv-switcher-rail');
     this.drag = new SwitcherDrag(this.rail, move);
     iconButton(this.strip, 'plus', 'Create subvault', create);
     this.rail.addEventListener('wheel', event => { if (this.rail.scrollWidth > this.rail.clientWidth && Math.abs(event.deltaY) > Math.abs(event.deltaX)) { this.rail.scrollLeft += event.deltaY; event.preventDefault(); } }, { passive: false });
+    scroll.before(this.header);
+    scroll.after(this.strip);
     this.makeButton = subvault => {
       const button = iconButton(this.rail, subvault.icon, subvault.root, () => switchTo({ kind: 'subvault', id: subvault.id }));
       button.dataset.subvaultId = subvault.id;

@@ -5,6 +5,7 @@ module.exports = async app => {
   const { join } = require('node:path');
   const { directories } = require('../../scripts/artifact-run.cjs')('host-verification', ['tests']);
   const report = join(directories.tests, 'results.json');
+  const obsidian = /Obsidian ([\d.]+)$/.exec(document.title)?.[1];
   console.info('Host verification report:', report);
   const results = [];
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -16,7 +17,7 @@ module.exports = async app => {
   const run = async (name, body) => {
     try { await body(); results.push({ name, passed: true }); }
     catch (error) { results.push({ name, passed: false, error: String(error), stack: error.stack }); }
-    fs.writeFileSync(report, JSON.stringify({ time: new Date().toISOString(), obsidian: '1.13.7', results }, null, 2));
+    fs.writeFileSync(report, JSON.stringify({ time: new Date().toISOString(), obsidian, results }, null, 2));
   };
   const session = () => app.plugins.plugins['subvaults']._children.find(child => child.catalog && child.navigation);
   const v = app.workspace.getLeavesOfType('file-explorer')[0].view;
@@ -134,13 +135,18 @@ module.exports = async app => {
   });
   await run('plugin reload restores configuration and native unload restores the full tree', async () => {
     await select(projectId); await session().navigation.flush(); await delay(100);
+    const tree = v.navFileContainerEl;
     await app.plugins.disablePlugin('subvaults');
-    check(!v.containerEl.querySelector('.sv-header'), 'Header survived unload');
+    check(!v.containerEl.querySelector('.sv-header, .sv-switcher'), 'Explorer controls survived unload');
     check(top().includes('Reading') && top().includes('Projects'), 'Full native tree was not restored');
     check(!v.containerEl.querySelector('.sv-external'), 'External styling survived unload');
     await app.plugins.enablePlugin('subvaults'); await delay(180);
     check(session().navigation.selection.id === projectId, 'Last selection was not restored');
     check(v.containerEl.querySelectorAll('.sv-header').length === 1, 'Reload duplicated header');
+    check(v.containerEl.querySelectorAll('.sv-switcher').length === 1, 'Reload duplicated switcher');
+    check(tree === v.navFileContainerEl && v.containerEl.contains(tree), 'Reload replaced or detached the native tree');
+    check(tree.previousElementSibling?.matches('.sv-header'), 'Header is not immediately before the native tree');
+    check(tree.nextElementSibling?.matches('.sv-switcher'), 'Switcher is not immediately after the native tree');
   });
   console.log('Subvaults host verification', results);
   return results;
